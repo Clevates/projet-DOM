@@ -1,65 +1,54 @@
-// Sélection des éléments
-const plusBtns = document.querySelectorAll(".plus");
-const minusBtns = document.querySelectorAll(".minus");
-const deleteBtns = document.querySelectorAll(".delete");
-const likeBtns = document.querySelectorAll(".like");
+document.addEventListener("DOMContentLoaded", function () {
 
-const totalDisplay = document.getElementById("total");
+  const totalElement = document.querySelector(".total");
 
-// 🔄 Fonction pour mettre à jour le total
-function updateTotal() {
-  let total = 0;
+  function updateTotal() {
+    let total = 0;
 
-  const items = document.querySelectorAll(".cart-item");
+    document.querySelectorAll(".card").forEach(card => {
+      const price = parseInt(card.querySelector(".unit-price").textContent);
+      const quantity = parseInt(card.querySelector(".quantity").textContent);
+      total += price * quantity;
+    });
 
-  items.forEach(item => {
-    const price = parseFloat(item.querySelector(".price").textContent);
-    const qty = parseInt(item.querySelector(".qty").textContent);
+    totalElement.textContent = total + " $";
+  }
 
-    total += price * qty;
+  // ➕ PLUS
+  document.querySelectorAll(".fa-plus-circle").forEach(btn => {
+    btn.addEventListener("click", function () {
+      const quantitySpan = this.parentElement.querySelector(".quantity");
+      quantitySpan.textContent = parseInt(quantitySpan.textContent) + 1;
+      updateTotal();
+    });
   });
 
-  totalDisplay.textContent = total;
-}
+  // ➖ MOINS
+  document.querySelectorAll(".fa-minus-circle").forEach(btn => {
+    btn.addEventListener("click", function () {
+      const quantitySpan = this.parentElement.querySelector(".quantity");
+      let value = parseInt(quantitySpan.textContent);
 
-// ➕ Bouton plus
-plusBtns.forEach(btn => {
-  btn.addEventListener("click", () => {
-    const qtyElement = btn.parentElement.querySelector(".qty");
-    qtyElement.textContent = parseInt(qtyElement.textContent) + 1;
-
-    updateTotal();
+      if (value > 0) {
+        quantitySpan.textContent = value - 1;
+        updateTotal();
+      }
+    });
   });
+
+  // 🗑️ DELETE
+  document.querySelectorAll(".fa-trash-alt").forEach(btn => {
+    btn.addEventListener("click", function () {
+      this.closest(".card-body").remove();
+      updateTotal();
+    });
+  });
+
+  // ❤️ LIKE
+  document.querySelectorAll(".fa-heart").forEach(btn => {
+    btn.addEventListener("click", function () {
+      this.classList.toggle("liked");
+    });
+  });
+
 });
-
-// ➖ Bouton moins
-minusBtns.forEach(btn => {
-  btn.addEventListener("click", () => {
-    const qtyElement = btn.parentElement.querySelector(".qty");
-    let qty = parseInt(qtyElement.textContent);
-
-    if (qty > 1) {
-      qtyElement.textContent = qty - 1;
-    }
-
-    updateTotal();
-  });
-});
-
-// 🗑️ Supprimer un produit
-deleteBtns.forEach(btn => {
-  btn.addEventListener("click", () => {
-    btn.closest(".cart-item").remove();
-    updateTotal();
-  });
-});
-
-// ❤️ Like produit
-likeBtns.forEach(btn => {
-  btn.addEventListener("click", () => {
-    btn.classList.toggle("liked");
-  });
-});
-
-// Initialisation
-updateTotal();
